@@ -1,0 +1,221 @@
+# Advanced Enterprise Networking Project #12  
+**Design and Implementation of a Secure Campus Network System**
+
+**Prepared by:** Praveen  
+**Date:** March 19, 2026  
+**Location:** Colombo, Sri Lanka  
+
+---
+
+## Table of Contents
+
+1. Executive Summary ......................................................... 1  
+2. Project Overview .......................................................... 2  
+3. Objectives and Scope ...................................................... 3  
+4. Assumptions and Constraints ............................................... 4  
+5. Network Components ....................................................... 5  
+6. IP Addressing Plan ........................................................ 7  
+7. Technical Requirements .................................................... 9  
+8. Configuration Steps (Detailed Roadmap) ................................. 11  
+9. Additional Configuration Tasks .......................................... 14  
+10. Security Considerations ................................................ 15  
+11. Conclusion & Recommendations ............................................ 16  
+
+---
+
+## Executive Summary
+
+Martin Luther King University operates two campuses 100 miles apart, currently serving ~30,000 users with projected doubling of departmental users by 2025.
+
+This project delivers a complete **hierarchical, redundant, secure campus network** simulated in Cisco Packet Tracer, including:  
+- Core–Distribution–Access layers with redundancy  
+- Centralized DMZ at main campus  
+- Dual ASA 5500-X firewalls with zone-based policy  
+- OSPF routing + HSRP first-hop redundancy  
+- LACP EtherChannel link aggregation  
+- Centralized WLC wireless management  
+- VLAN segmentation (10 Mgmt, 20 LAN, 50 WLAN, 199 Blackhole)  
+- Site-to-site IPsec VPN  
+- SSH restricted by ACL (Senior Engineer PC only)  
+- DHCP redundancy + Google Cloud support  
+
+The design ensures **Confidentiality • Integrity • Availability** and scalability.
+
+---
+
+## Project Overview
+
+Martin Luther King University is a prominent institution with two campuses strategically positioned 100 miles apart in the United States. The university structure includes four key faculties across both locations:  
+
+- Health and Sciences  
+- Business  
+- Engineering/Computing  
+- Art/Design  
+
+These faculties serve a current community of approximately 30,000 users. With expected doubling of users per department by 2025, the network infrastructure must prioritize scalability and robustness.
+
+The **main campus** hosts the central IT department and the server farm (Demilitarized Zone – DMZ) with essential services:  
+- Redundant DHCP servers  
+- DNS  
+- FTP  
+- WEB  
+- Email  
+- SMTP  
+
+Branch campus users require secure, seamless access to these centralized resources irrespective of location.
+
+---
+
+## Objectives and Scope
+
+**Primary Objectives**  
+- Design and simulate a secure, scalable campus network  
+- Achieve high availability and redundancy  
+- Safeguard Confidentiality, Integrity, and Availability  
+- Provide unified wired/wireless connectivity  
+- Enable secure inter-campus communication  
+- Support future growth and cloud integration  
+
+**Scope**  
+- Full main + branch campus topology  
+- Hierarchical switching + multilayer routing  
+- Firewall security zones & policies  
+- VLANs, trunks, inter-VLAN routing  
+- Wireless with WLC  
+- OSPF, HSRP, LACP, STP enhancements  
+- Administrative access controls  
+- Testing & verification plan  
+
+**Out of Scope**  
+- Physical cabling/rack details  
+- Advanced authentication (e.g., ISE)  
+- Detailed Google Cloud configs  
+
+---
+
+## Assumptions and Constraints
+
+**Assumptions**  
+- Airtel ISP provides reliable connectivity  
+- Specified IP ranges are allocated  
+- Packet Tracer supports all required features  
+- Two servers available for virtualization/DHCP  
+- Engineer PC has known static IP  
+
+**Constraints**  
+- Simulation only (no real hardware)  
+- Limited to Packet Tracer capabilities  
+- IPv4 only  
+
+---
+
+## Network Components
+
+- **ISP** — Airtel internet subscription  
+- **Security** — 2 × Cisco ASA 5500-X firewalls  
+- **Routing** — Firewalls + Catalyst 3850 multilayer switches  
+- **Switching**  
+  - Core/Distribution: 2 × Catalyst 3850 per campus  
+  - Access: Catalyst 2960 per faculty  
+- **Servers** — 2 physical hosts + hypervisor + dual DHCP  
+- **Wireless** — WLC (main campus) + LAPs per department  
+- **VPN** — Site-to-site IPsec between ASAs  
+
+Google Cloud integration for global access. LAN/WLAN segmented with firewall zones.
+
+---
+
+## IP Addressing Plan
+
+**Main Networks**
+
+| Category     | Network         | Mask   | Valid Hosts                  | Gateway      | Broadcast         |
+|--------------|-----------------|--------|------------------------------|--------------|-------------------|
+| WLAN         | 10.10.0.0       | /16    | 10.10.0.1 – 10.10.255.254    | 10.10.0.1    | 10.10.255.255     |
+| LAN          | 192.168.0.0     | /16    | 192.168.0.1 – 192.168.255.254| 192.168.0.1  | 192.168.255.255   |
+| Management   | 172.16.10.0     | /24    | 172.16.10.1 – 172.16.10.254  | 172.16.10.1  | 172.16.10.255     |
+| DMZ          | 10.20.20.0      | /27    | 10.20.20.1 – 10.20.20.30     | 10.20.20.1   | 10.20.20.31       |
+
+**Link Networks**  
+- Cloud: 8.0.0.0/8  
+- HQ ISP: 20.20.20.0/30  
+- Branch ISP: 30.30.30.0/30  
+- HQ FWL-ISP: 105.100.50.0/30  
+- Branch FWL-ISP: 205.200.100.0/30  
+
+---
+
+## Technical Requirements
+
+- Tool: Cisco Packet Tracer  
+- Hierarchical design + redundancy  
+- VLANs: 10 Mgmt, 20 LAN, 50 WLAN, 199 Blackhole  
+- LACP EtherChannel  
+- STP PortFast + BPDUguard  
+- HSRP redundancy  
+- OSPF routing  
+- ASA zones + inspection  
+- IPsec VPN  
+- SSH + ACL restriction  
+- DHCP + helper-address  
+- WLC + LAPs  
+
+---
+
+## Configuration Steps (Detailed Roadmap)
+
+0. Topology design  
+1. Basic config + SSH + ACL  
+2. VLANs + ports + trunks  
+   2.1. PortFast + BPDUguard  
+3. EtherChannel LACP  
+4. IP addressing  
+5. HSRP + inter-VLAN + helper-address  
+6. DMZ static IPs  
+7. DHCP servers  
+8. OSPF  
+9. ASA interfaces/zones  
+10. ASA policies/inspection  
+11. Wireless WLC + LAPs  
+12. IPsec VPN  
+13. Verification & testing  
+
+---
+
+## Additional Configuration Tasks
+
+- Inter-VLAN on SVIs  
+- Core switch IPs  
+- Dynamic DHCP  
+- HSRP load balancing  
+- Static routes  
+- OSPF advertisement  
+- VTY ACL  
+- ASA NAT exemption  
+- Full testing  
+
+---
+
+## Security Considerations
+
+- Zone-based firewall  
+- SSH only  
+- Management VLAN restriction  
+- Blackhole ports  
+- BPDUguard  
+- VPN encryption  
+- Failover testing  
+
+---
+
+## Conclusion & Recommendations
+
+This design meets all requirements for a secure, scalable network.
+
+**Recommendations**  
+- Use real hardware for production  
+- Add NAC/authentication  
+- Implement monitoring  
+- Regular audits  
+
+**End of Document**
